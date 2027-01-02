@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fine print check</title>
+<meta name="claude:search" content="A terms and conditions checker: paste a website's terms of service or privacy policy, or grab them from a link, and it flags suspicious clauses such as forced arbitration, data selling, auto-renewal and perpetual content licenses. It gives a risk score on a dial and quotes each red flag with a plain-English explanation, a fairer wording and what you can do about it. Optionally asks Claude for a second opinion. It reads terms in many languages, including Korean, Japanese, Chinese, Spanish, French, German and Portuguese. It also checks Korean housing leases for jeonse-fraud clauses such as delayed move-in registration, blocked deposit insurance and payments to someone other than the owner, and warns when it's given a contract type it has no rules for. It opens PDFs, picked, dropped anywhere on the page or pasted as a file, as well as pasted text. Also called a ToS scanner, EULA red-flag detector or privacy policy analyzer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--ink:#fff;--soft:#d9cfe0;--dim:#a99bb5;--panel:#24162b;--line:#3a2843;--hi:#ff5c7f;--mid:#ff8fa3;--lo:#8f7aa8;--ok:#8fe3c8}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:300 clamp(34px,5vw,52px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 8px;letter-spacing:-.01em}
+h2{font:600 20px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 12px}
+header p{margin:0;color:var(--soft);max-width:62ch}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar .grow{flex:1}
+button,.file{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button.go{background:var(--mid);color:#1a0f1f;border-color:var(--mid);font-weight:600}
+button:hover,.file:hover{border-color:var(--mid)}
+button:focus-visible,.file:focus-within,textarea:focus-visible,mark:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+button[disabled]{opacity:.5;cursor:default}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+textarea{width:100%;min-height:440px;resize:vertical;background:#140b18;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:14px;font:16px/1.6 Inter,sans-serif}
+#doc{min-height:440px;max-height:70vh;overflow:auto;background:#140b18;border:1px solid var(--line);border-radius:10px;padding:14px 16px;line-height:1.75;color:var(--soft);white-space:pre-wrap}
+mark{background:none;color:var(--ink);border-radius:4px;padding:1px 2px;cursor:pointer;scroll-margin:80px}
+mark.s3{background:rgba(255,92,127,.28);box-shadow:inset 0 -2px var(--hi)}
+mark.s2{background:rgba(255,143,163,.16);box-shadow:inset 0 -2px var(--mid)}
+mark.s1{background:rgba(143,122,168,.22);box-shadow:inset 0 -2px var(--lo)}
+mark.flash{outline:2px solid var(--ok)}
+.hint{font-size:14px;color:var(--dim);margin:10px 0 0}
+#dial{display:block;width:100%;max-width:340px;margin:0 auto}
+#verdict{font:600 clamp(26px,3.4vw,36px)/1.1 "Inter Tight",Inter,sans-serif;text-align:center;margin:4px 0 4px}
+#sub{text-align:center;color:var(--soft);margin:0 0 16px}
+.counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.counts div{border-radius:10px;padding:10px;text-align:center;background:#140b18}
+.counts b{display:block;font:600 28px/1 "Inter Tight",sans-serif}
+.counts span{font-size:13px;color:var(--soft)}
+ul{list-style:none;margin:0;padding:0}
+#flags li{border-top:1px solid var(--line);padding:12px 0}
+.ft{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-weight:600}
+.pill{font-size:13px;font-weight:600;border-radius:99px;padding:1px 9px;color:#1a0f1f}
+.p3{background:var(--hi)}.p2{background:var(--mid)}.p1{background:var(--lo);color:#fff}
+.cat{font-size:13px;color:var(--dim);font-weight:500}
+.why{color:var(--soft);font-size:15px;margin:4px 0 0}
+.n{font-size:13px;color:var(--dim);margin-top:2px}
+.empty{color:var(--soft);padding:12px 0}
+#ai{margin-top:24px}
+#aiOut{color:var(--soft)}
+#aiOut q{color:var(--ink);font-style:italic}
+.ai-head{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin-bottom:6px}
+.ai-head b{font:600 22px "Inter Tight",sans-serif;color:var(--ink)}
+footer{color:var(--dim);font-size:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.link{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;max-width:720px}
+.link input{flex:1 1 260px;min-height:44px;font:16px Inter,sans-serif;background:#140b18;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 14px}
+.link input:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+.lp{margin-top:14px;max-width:720px}
+.lp ol{margin:8px 0 0;padding-left:22px;color:var(--soft)}.lp li{margin:6px 0}
+.lp a{color:var(--mid)}
+.grab{display:inline-block;background:var(--mid);color:#1a0f1f!important;font-weight:600;text-decoration:none;border-radius:8px;padding:2px 10px;cursor:grab}
+#src{color:var(--mid)}
+blockquote{margin:8px 0 0;padding:8px 12px;border-left:3px solid var(--line);background:#140b18;border-radius:0 8px 8px 0;color:var(--ink);font-size:15px}
+blockquote.s3{border-color:var(--hi)}blockquote.s2{border-color:var(--mid)}blockquote.s1{border-color:var(--lo)}
+.fix{margin:8px 0 0;font-size:15px;color:var(--soft)}
+.fix b{color:var(--ok);font-weight:600}
+.fix b.you{color:var(--mid)}
+select{font:500 15px Inter,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#140b18;color:var(--ink)}
+select:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+#lang,#kind{text-align:center;margin:-8px 0 16px}#lang:empty,#kind:empty{display:none}
+.jump{min-height:36px;margin-top:8px;font-size:14px;padding:0 12px}
+body.drag::after{content:"Drop the PDF to scan it";position:fixed;inset:12px;z-index:9;display:grid;place-items:center;border:3px dashed var(--mid);border-radius:18px;background:rgba(26,15,31,.88);font:600 clamp(24px,4vw,36px) "Inter Tight",Inter,sans-serif;color:var(--ink);pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Fine print check</h1>
+  <p>Paste any terms of service, EULA, privacy policy or Korean housing lease (전세·월세 계약서), in any language, as text, a PDF or a link. Every clause that quietly takes your data, money or rights gets flagged, quoted, and paired with a fairer version and what you can do about it.</p>
+  <form id="linkForm" class="link" autocomplete="off">
+    <label for="url" class="sr">Link to terms</label>
+    <input id="url" type="text" inputmode="url" spellcheck="false" placeholder="https://example.com/terms">
+    <button class="go" type="submit">Check link</button>
+  </form>
+  <div id="linkPanel" class="card lp" hidden>
+    <h2>Reading <span id="lpHost"></span></h2>
+    <p class="why" style="margin-top:0">Browsers don't let this page read other websites directly, so it takes one hop through your clipboard:</p>
+    <ol>
+      <li><b>Once:</b> drag <a id="grab" class="grab" href="#">Grab terms</a> to your bookmarks bar.</li>
+      <li><a id="openLink" href="#" target="_blank" rel="noopener noreferrer">Open the terms page ↗</a> and click the <b>Grab terms</b> bookmark there. No bookmark? Press Ctrl+A then Ctrl+C on that page.</li>
+      <li>Come back and press <b>Ctrl+V</b> (⌘V on Mac) anywhere here. It scans straight away.</li>
+    </ol>
+  </div>
+</div></header>
+
+<div class="band" style="padding-top:0"><main class="wrap">
+  <section class="card" aria-label="Terms text">
+    <div class="bar">
+      <button class="go" id="scan">Scan terms</button>
+      <button id="toggle">Edit text</button>
+      <label class="file">Open PDF or file<input type="file" id="file" accept=".pdf,.txt,.md,.html,application/pdf,text/*"></label>
+      <span class="grow"></span>
+      <button id="clear">Clear</button>
+    </div>
+    <textarea id="txt" hidden spellcheck="false" placeholder="Paste the terms and conditions here…"></textarea>
+    <div id="doc" tabindex="0"></div>
+    <p class="hint" id="hint">Sample terms from a made-up app are loaded. Drop a PDF anywhere on this page, or use Open PDF. Click a highlight to jump to its explanation.</p>
+  </section>
+
+  <section class="card" aria-label="Verdict">
+    <svg id="dial" viewBox="0 0 240 140" role="img" aria-labelledby="verdict">
+      <path d="M20 120 A100 100 0 0 1 220 120" fill="none" stroke="#3a2843" stroke-width="18" stroke-linecap="round"/>
+      <path id="arc" d="M20 120 A100 100 0 0 1 220 120" fill="none" stroke="var(--ok)" stroke-width="18" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" style="transition:stroke-dasharray .6s"/>
+      <text id="score" x="120" y="112" text-anchor="middle" fill="#fff" font-family="Inter Tight,sans-serif" font-weight="600" font-size="46">0</text>
+      <text x="120" y="134" text-anchor="middle" fill="#a99bb5" font-family="Inter,sans-serif" font-size="12">risk score out of 100</text>
+    </svg>
+    <div id="verdict">Paste terms to start</div>
+    <p id="sub"></p>
+    <p id="lang" class="hint"></p>
+    <p id="kind" class="hint"></p>
+    <div class="counts">
+      <div><b id="c3" style="color:var(--hi)">0</b><span>serious</span></div>
+      <div><b id="c2" style="color:var(--mid)">0</b><span>concerning</span></div>
+      <div><b id="c1" style="color:var(--lo)">0</b><span>worth noting</span></div>
+    </div>
+    <h2>Red flags</h2>
+    <ul id="flags"></ul>
+  </section>
+</main></div>
+
+<section class="band" id="ai" hidden style="padding-top:0"><div class="wrap card">
+  <div class="bar"><h2 style="margin:0" class="grow">Second opinion from Claude</h2><label for="aiLang" class="sr">Answer language</label><select id="aiLang"><option value="auto">Answer in the terms' language</option><option value="en">English</option><option value="ko">한국어</option><option value="ja">日本語</option><option value="zh">中文</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pt">Português</option></select><button id="ask">Ask Claude</button></div>
+  <div id="aiOut"><p style="margin:0">The scanner uses fixed patterns. Claude can read the whole thing in context and catch what patterns miss.</p></div>
+</div></section>
+
+<footer class="band"><div class="wrap">Pattern-based screening, not legal advice. A clean score doesn't make a contract safe; read anything you're signing.</div></footer>
+
+<script>
+{
+const RULES=[
+ {t:"Takes your money",c:"Money",s:3,x:1,neg:1,r:/\b(wire|transfer|withdraw|debit|take|seize|deduct|collect|move|send|empty|drain|gimme|give)\w*\b[^.]*\b(all|your|ur|any|entire)\b[^.]*\b(money|funds|balance|savings|assets|cash|bank account|crypto)/i,w:"This describes the company taking money from you directly, not charging an agreed price. Legitimate terms never say this.",f:"Charge only the stated price, for the stated service, with your authorization each time or under a subscription you chose.",a:"Don't sign up or pay. If you already gave payment or bank details, call your bank now to block payments and report it as fraud."},
+ {t:"Access to your bank or cards",c:"Money",s:3,x:1,neg:1,r:/\b(access|look\w* into|view|monitor|scan|read|connect\w* to|log\w* in\w*|control)\b[^.]*\b(bank account|bank details|banking|financial account|credit card|debit card|card details|wallet|payment (method|information|details))/i,w:"They want to get into your bank, card or wallet accounts, far beyond taking a payment.",f:"Take payment through a standard checkout (card or PayPal) without ever accessing your accounts themselves.",a:"Never share bank logins or full card details for this. If you did, change your passwords and tell your bank."},
+ {t:"Unlimited or unauthorized charges",c:"Money",s:3,x:1,neg:1,r:/\b(charge|bill|debit)\w*\b[^.]*\b(any amount|whatever amount|any fees? we (choose|decide)|at our discretion|without (your |prior )?(consent|authori[sz]ation|approval|permission))/i,w:"They can charge you amounts you never agreed to.",f:"Charge only amounts shown and approved at checkout, and ask before any new charge.",a:"Use a virtual or prepaid card with a spending limit, and dispute any charge you didn't approve with your bank."},
+ {t:"Access to your private accounts",c:"Data & privacy",s:3,x:1,neg:1,r:/\b(access|read|monitor|control|log\w* in\w* to|collect)\w*\b[^.]*\b(your |ur )?(emails?|private messages|text messages|DMs|social media accounts?|passwords?|files on your (device|computer|phone)|other accounts)\b/i,w:"They claim the right to read or control your messages, passwords or other accounts.",f:"Ask only for the narrow permission a feature needs, explain it, and let users refuse.",a:"Don't grant this. Revoke the app's access in your Google, Apple or Microsoft account security settings and change any password you shared."},
+ {t:"Asks for ID numbers",c:"Data & privacy",s:2,r:/\b(social security|SSN|passport (number|details|copy)|government[- ]issued id|national id|driver'?s licen[cs]e number)/i,w:"Government ID numbers are prime material for identity theft.",f:"Ask for ID only when the law requires it (banks, age checks), say why, and store it securely.",a:"Only give ID numbers to services that legally need them. When in doubt, ask why before uploading anything."},
+ {t:"You hand over your property",c:"Your rights",s:3,neg:1,r:/\byou (hereby |will )?(assign|transfer|give|grant|surrender|forfeit)\b[^.]*\b(all|any|full)\b[^.]*\b(rights?|ownership|title|property|assets|intellectual property|possessions)/i,w:"You give the company ownership of things that are yours.",f:"Let users keep ownership; take only the narrow permissions needed to run the service.",a:"Don't accept. Ownership transfers like this are a major red flag in a consumer service."},
+ {t:"Sells your data",c:"Data & privacy",s:3,r:/\b(sell|rent|monetiz)\w*\b[^.]*\b(data|information)\b|\b(data|information)\b[^.]*\bsold\b/i,w:"They can sell your personal information to other companies.",f:"“We do not sell your personal information.” Any sale should be opt-in, named, and reversible.",a:"Look for a “Do not sell or share my info” link or privacy settings and opt out. In California, the EU and the UK you have a legal right to refuse."},
+ {t:"Shares data with third parties",c:"Data & privacy",s:2,r:/\b(share|disclose|provide|transfer)\w*\b[^.]*\b(third[- ]part|advertis|marketing partner|affiliate|business partner)/i,w:"Your data leaves this company and goes to advertisers or partners you never agreed with.",f:"Name the categories of partners, say exactly what is shared and why, and share for advertising only with consent.",a:"Turn off ad personalisation in settings, decline marketing cookies, and use a separate email address for sign-up."},
+ {t:"Keeps data after you delete it",c:"Data & privacy",s:3,r:/\b(retain|keep|store|preserve)\w*\b[^.]*\b(after|even if|following|indefinitely)\b[^.]*\b(delet|terminat|clos|cancel)|\bretain\w*\b[^.]*\bindefinitely/i,w:"Deleting your account may not delete your data.",f:"“We delete your personal data within 30 days of account deletion, except records the law requires us to keep.”",a:"Before deleting, send a written data-deletion request (GDPR Article 17 or CCPA right to delete) and keep the confirmation."},
+ {t:"Collects sensitive data",c:"Data & privacy",s:2,r:/\b(precise location|location data|biometric|face ?print|voice ?print|contacts list|address book|browsing history|keystroke|microphone|health data)/i,w:"Collects data far more sensitive than most services need.",f:"Collect sensitive data only when a feature needs it, ask each time, and let users say no without losing the app.",a:"Deny location, contacts, microphone and camera permissions in your phone settings unless a feature truly needs them."},
+ {t:"Trains AI on your content",c:"Data & privacy",s:2,r:/\b(train|develop|improve)\w*\b[^.]*\b(machine learning|artificial intelligence|\bAI\b|models?)\b/i,w:"What you upload or type may be used to build their AI products.",f:"“We will not use your content to train AI models unless you turn this on.”",a:"Check privacy settings for an AI-training or “improve our models” toggle and switch it off. Don't upload anything private."},
+ {t:"Forced arbitration",c:"Your rights",s:3,r:/\barbitrat/i,w:"You can't take them to court; disputes go to a private arbitrator, which usually favours the company.",f:"Make arbitration optional, keep small-claims court open, and have the company pay arbitration fees.",a:"Many terms let you opt out of arbitration by email or letter within 30 days of signing up. Search the terms for “opt out” and do it now."},
+ {t:"No class actions",c:"Your rights",s:3,r:/class[- ]action|class[- ]wide|representative (action|proceeding)/i,w:"You can't join with other users to sue, even if thousands were harmed the same way.",f:"Remove the class-action waiver; group claims are how small, widespread harms get fixed.",a:"Opting out of arbitration usually restores this right too. Consumers in the EU and UK keep collective-redress rights regardless."},
+ {t:"Waives jury trial",c:"Your rights",s:2,r:/\bjury trial/i,w:"You give up the right to have a jury hear a dispute.",f:"Leave the right to a jury trial alone.",a:"Usually tied to the arbitration clause, so the same opt-out applies."},
+ {t:"Short deadline to make a claim",c:"Your rights",s:2,r:/\bwithin (one|1|six|6|ninety|90|thirty|30)\b[^.]*\b(year|months?|days)\b[^.]*\b(claim|action|dispute)|\b(claim|action)\b[^.]*\bmust be (filed|brought|commenced) within/i,w:"You lose the right to complain if you don't act within a short window.",f:"Use the normal legal time limit for claims instead of a shorter contractual one.",a:"If something goes wrong, complain in writing right away and note the date."},
+ {t:"You waive rights or claims",c:"Your rights",s:2,r:/\bwaive\w*\b[^.]*\b(rights?|claims?)\b/i,w:"You agree in advance to give up legal protections.",f:"Waive nothing in advance; state that statutory consumer rights are unaffected.",a:"In many countries consumer-protection rights can't be signed away, so the clause may not hold up. Check your local consumer agency."},
+ {t:"They can change the terms any time",c:"Control",s:2,r:/\b(may|reserve the right to|can)\b[^.]*\b(modify|change|amend|update|revise)\b[^.]*\b(terms|agreement|polic)|\b(terms|agreement)\b[^.]*\b(modif|chang|amend)\w*\b[^.]*\bat any time/i,w:"The deal you agreed to can be rewritten later without asking you.",f:"“We'll email you at least 30 days before material changes, and you can cancel with a refund if you disagree.”",a:"Save a copy or screenshot of the terms the day you sign up, so you can prove what you agreed to."},
+ {t:"No notice required",c:"Control",s:2,r:/without (any |prior |advance |further )?notice/i,w:"They don't have to tell you before acting.",f:"Give advance notice by email, with reasons, before changes, suspensions or charges.",a:"Keep your account email current and watch for policy emails; screenshot anything important."},
+ {t:"Continued use counts as consent",c:"Control",s:1,r:/continu\w* (use|to use|access)[^.]*\b(constitut|mean|deem|indicat|signif)/i,w:"Just opening the app again means you 'accepted' whatever they changed.",f:"Ask for fresh, active agreement to material changes instead of treating silence as yes.",a:"When you get a terms-update email, read what changed before you keep using the service."},
+ {t:"Can ban you for any reason",c:"Control",s:2,r:/\b(terminat|suspend|disabl|delete)\w*\b[^.]*\b(any reason|no reason|without cause|for any or no reason|at any time)/i,w:"Your account and everything in it can be cut off without justification.",f:"List the reasons an account can be closed, give notice and a chance to appeal, and let users export their data first.",a:"Regularly export or back up anything you store there, such as photos, files and purchase history."},
+ {t:"Sole discretion",c:"Control",s:1,r:/\bsole (and absolute )?discretion/i,w:"They alone decide, with no standard you can hold them to.",f:"Replace with “acting reasonably” and spell out the criteria.",a:"Nothing to opt out of, but treat it as a sign the company keeps all the power."},
+ {t:"Broad license to your content",c:"Your content",s:3,r:/\b(perpetual|irrevocable)\b[^.]*\blicen[cs]e|\blicen[cs]e\b[^.]*\b(perpetual|irrevocable)/i,w:"They get permanent rights to use, copy and sell what you post, even after you leave.",f:"“You grant us a license only to host and display your content to run the service; it ends when you delete the content.”",a:"Don't upload work you might want to sell or license elsewhere, such as photos, art or writing. Watermark or keep originals offline."},
+ {t:"Waives moral rights",c:"Your content",s:2,r:/\bmoral rights/i,w:"They can alter or use your work without credit.",f:"Keep creators' right to attribution and to object to distortion.",a:"Keep proof of authorship, such as originals and timestamps, for anything creative you post."},
+ {t:"Auto-renewal",c:"Money",s:2,r:/\bauto(matic(ally)?)?[- ]?renew/i,w:"You'll keep getting charged until you remember to cancel.",f:"Send a reminder before each renewal and let users switch auto-renew off in one click.",a:"Turn off auto-renew right after subscribing, or set a calendar reminder a few days before the renewal date. Virtual cards with limits help."},
+ {t:"No refunds",c:"Money",s:2,r:/\bnon-?refundable\b|\bno refunds?\b|\bnot (be )?(eligible for|entitled to) (a )?refund/i,w:"Money paid is gone, even for time you don't use.",f:"Refund unused time on cancellation, and fully when the service fails.",a:"Start on monthly billing, not annual. Card chargebacks and app-store refund requests can still work for services that weren't delivered."},
+ {t:"Prices can change",c:"Money",s:1,r:/\b(change|increase|adjust|modify)\w*\b[^.]*\b(prices?|fees|pricing|subscription rates?)\b/i,w:"What you pay can go up after you sign up.",f:"Give 30 days' notice of price rises and let users cancel before the new price applies.",a:"Watch your statements and cancel if the price goes up."},
+ {t:"Hard to cancel",c:"Money",s:2,r:/\bcancel\w*\b[^.]*\b(in writing|by mail|by post|by (tele)?phone|at least \d+ days|certified)/i,w:"Cancelling takes extra hoops, so people give up and keep paying.",f:"Cancelling should be as easy as signing up: online, instant, with confirmation.",a:"Cancel well before the deadline, keep proof (email or tracked letter), and ask your bank to block further charges if needed."},
+ {t:"Hidden or extra fees",c:"Money",s:1,r:/\b(processing|service|administrative|early termination|cancellation) fee/i,w:"Extra charges beyond the headline price.",f:"Show the full price including every fee up front.",a:"Add up every fee before you pay, and ask for an itemised quote."},
+ {t:"Limits their liability",c:"Liability",s:1,r:/\bin no event\b[^.]*\bliable|\blimitation of liability|\bnot (be )?liable\b|\bshall not exceed\b/i,w:"If they harm you, the most you could recover is capped, often at almost nothing.",f:"Don't cap liability for data breaches, negligence or harm the company causes, and set any cap at a meaningful amount.",a:"Don't rely on them for anything you can't afford to lose; keep backups and insurance where it matters."},
+ {t:"Provided “as is”",c:"Liability",s:1,r:/\bas[- ]is\b|\bas available\b/i,w:"No promise the service works or is safe.",f:"Promise a basic level of service and security, and say what happens when it fails.",a:"Common and mostly harmless, but keep your own backups."},
+ {t:"You cover their legal costs",c:"Liability",s:2,r:/\bindemnif|\bhold (us )?harmless/i,w:"If someone sues them over something linked to you, you may have to pay.",f:"Limit indemnity to deliberate misuse by the user, not anything “arising from” using the service.",a:"Be careful what you post or upload; don't use the service for business without checking this clause."}
+];
+const PTS={3:22,2:12,1:5};
+// Patterns for other languages (Korean, Japanese, Chinese, Spanish, French, German, Portuguese), keyed by rule title
+const A=(...p)=>new RegExp(p.map(x=>`(?=.*(?:${x}))`).join(""),"iu");
+const ML={
+ "Takes your money":[A("모든|전부|전액|전체|全て|すべて|全額|所有|全部|\\btodos?\\b|\\btodas?\\b|\\btout\\b|\\btous\\b|totalité|gesamte|sämtlich|\\balle[ns]?\\b","돈|자금|잔액|예금|자산|현금|お金|資金|残高|預金|資産|現金|资金|余额|餘額|存款|资产|现金|dinero|fondos|saldo|ahorros|argent|fonds|solde|épargne|\\bgeld|guthaben|ersparnis|vermögen|dinheiro|fundos|poupança","인출|이체|가져가|압류|공제|송금|引き出|振替|没収|差し押|送金|提取|转走|轉走|扣除|没收|沒收|划转|劃轉|retir|transfer|debit|débit|embarg|prélev|saisi|abheb|überweis|abbuch|einzieh|pfänd|confisc")],
+ "Access to your bank or cards":[A("접근|열람|조회|모니터링|연동|로그인|제어|アクセス|閲覧|監視|ログイン|访问|訪問|查看|监控|監控|登录|登錄|acced|acceso|consult|supervis|monitor|accéd|accès|zugriff|zugreif|einseh|überwach|acess","은행\\s?계좌|계좌\\s?정보|신용\\s?카드|체크\\s?카드|카드\\s?정보|전자\\s?지갑|銀行口座|クレジットカード|カード情報|ウォレット|银行账户|銀行帳戶|银行卡|信用卡|借记卡|钱包|錢包|cuenta bancaria|tarjeta de crédito|compte bancaire|carte bancaire|carte de crédit|bankkonto|kreditkarte|conta bancária|cartão de crédito")],
+ "Unlimited or unauthorized charges":[A("청구|결제|출금|請求|課金|引き落と|收费|收費|扣款|扣费|cobr|factur|carg|prélev|débit|berechn|abbuch|belast","임의의\\s?금액|동의\\s?없이|승인\\s?없이|허락\\s?없이|任意の金額|同意なく|承諾なく|許可なく|任意金额|未经.{0,6}(同意|授权)|未經.{0,6}(同意|授權)|无需.{0,6}(同意|授权)|sin (su |previo )?(consentimiento|autorización)|cualquier (monto|importe|cantidad)|sans (votre )?(consentement|autorisation)|ohne (ihre )?(zustimmung|genehmigung|einwilligung)|beliebige[nr]? betr|sem (o )?(seu )?(consentimento|autorização)|qualquer valor")],
+ "Access to your private accounts":[A("접근|열람|읽|모니터링|제어|アクセス|閲覧|読み取|監視|访问|讀取|读取|监控|監控|acced|acceso|leer|accéd|accès|lire|consult|lesen|zugriff|überwach|acess|\\bler\\b","메일\\s?내용|개인\\s?메시지|문자\\s?메시지|비밀번호|패스워드|SNS\\s?계정|소셜\\s?미디어\\s?계정|다른\\s?계정|メールの内容|プライベートメッセージ|ダイレクトメッセージ|パスワード|SNSアカウント|邮件内容|郵件內容|私信|短信|密码|密碼|社交(媒体)?账号|mensajes privados|contraseña|messages privés|mot de passe|private nachrichten|passw|senha|mensagens privadas")],
+ "Asks for ID numbers":[/주민등록번호|주민번호|여권\s?번호|운전면허\s?번호|외국인등록번호|マイナンバー|個人番号|パスポート番号|運転免許証番号|身份证|身分證|护照号|護照號|驾驶证号|número de (pasaporte|seguro social|identificación)|\bDNI\b|numéro de (passeport|sécurité sociale)|pièce d'identité|ausweisnummer|personalausweis|reisepassnummer|sozialversicherungsnummer|\bCPF\b|número do passaporte/iu],
+ "You hand over your property":[A("귀하|이용자|회원|あなた|ユーザー|お客様|您|你|用户|用戶|usted|\\bvous\\b|\\bsie\\b|você|usuario|utilisateur|nutzer|usuário","양도|이전|포기|譲渡|移転|放棄|转让|轉讓|放弃|\\bced|transfier|transfer|renunci|cède|céd|abtret|übertrag|verzicht","모든\\s?권리|소유권|지적\\s?재산권|모든\\s?재산|すべての権利|所有権|知的財産権|所有权利|所有權|知识产权|智慧財產|todos los derechos|propiedad|tous (les|vos) droits|propriété|alle rechte|eigentum|todos os direitos|propriedade")],
+ "Sells your data":[/(개인\s?정보|이용자\s?정보|회원\s?정보|데이터).{0,20}(판매|매각)|(個人情報|利用者情報|ユーザー情報|データ).{0,20}(販売|売却)|(出售|出卖|出賣|販售|贩卖|售卖).{0,10}(个人|個人|用户|用戶|数据|資料)|(个人信息|個人資料|个人数据|用户数据|用户信息|用戶資料).{0,20}(出售|出卖|出賣|售卖|販售)|vend\p{L}*.{0,40}(datos|información personal)|datos.{0,40}vend|vend\p{L}*.{0,40}(données|informations personnelles)|données.{0,40}vend|verkauf\p{L}*.{0,40}(daten|personenbezogen)|daten.{0,40}verkauf|vend\p{L}*.{0,40}(dados|informações pessoais)|dados.{0,40}vend/iu],
+ "Shares data with third parties":[A("제3자|제\\s3자|제삼자|광고주|광고\\s?파트너|제휴사|계열사|第三者|広告主|広告パートナー|提携先|関連会社|第三方|广告商|廣告商|合作伙伴|合作夥伴|关联公司|關聯公司|terceros|anunciantes|socios comerciales|\\btiers\\b|annonceurs|partenaires|dritte|werbepartner|werbetreibende|terceiros|parceiros","제공|공유|공개|이전|共有|提供|開示|移転|共享|分享|披露|compart|divulg|proporcion|partag|communiqu|transmet|weitergeb|weiterzugeb|teilen|offenleg|übermittel|compartilh|forne")],
+ "Keeps data after you delete it":[/(탈퇴|삭제|해지|종료).{0,30}(후|이후|에도|하더라도).{0,30}(보관|보유|저장)|(무기한|영구적?으로?).{0,10}(보관|보유|저장)|(退会|削除|解約|終了).{0,30}(後|場合でも|しても).{0,30}(保管|保持|保存)|無期限.{0,10}(保管|保持|保存)|(删除|刪除|注销|註銷|终止|終止).{0,30}(后|後|之后).{0,30}(保留|保存|存储|儲存)|(无限期|無限期|永久).{0,10}(保留|保存|存储)|(conserv|guard|reten|almacen).{0,60}(después de|incluso si|aun si|aunque|tras).{0,40}(elimin|borr|cancel|cierr)|indefinidamente|(conserv|garder|stock).{0,60}(après|même si).{0,40}(suppr|résili|ferm|clôtur)|indéfiniment|(speicher|aufbewahr|behalt|behält).{0,60}(nach|auch wenn|selbst wenn).{0,40}(lösch|kündig|schließ)|unbegrenzt (gespeichert|aufbewahrt)|auf unbestimmte zeit|(conserv|guard|reter|retém|armazen).{0,60}(após|depois de|mesmo que|mesmo se).{0,40}(exclu|apag|cancel|encerr)/iu],
+ "Collects sensitive data":[/정밀\s?위치|위치\s?정보|생체\s?정보|안면\s?인식|지문|음성\s?정보|연락처\s?목록|주소록|검색\s?기록|방문\s?기록|키\s?입력|마이크(?!로)|건강\s?정보|位置情報|生体情報|顔認証|指紋|連絡先|アドレス帳|閲覧履歴|マイク|健康情報|精确位置|位置信息|生物识别|生物特征|人脸|人臉|指纹|通讯录|通訊錄|浏览记录|瀏覽記錄|麦克风|麥克風|健康数据|ubicación precisa|datos de ubicación|biométric|lista de contactos|historial de navegación|micrófono|datos de salud|localisation précise|données de localisation|biométri|carnet d'adresses|historique de navigation|microphone|données de santé|standortdaten|genauer standort|biometrisch|adressbuch|kontaktliste|browserverlauf|mikrofon|gesundheitsdaten|localização precisa|dados de localização|lista de contatos|histórico de navegação|microfone|dados de saúde/iu],
+ "Trains AI on your content":[A("학습|훈련|개발|개선|学習|開発|改善|训练|訓練|开发|開發|改进|改進|entren|desarroll|mejor|entraîn|développ|amélior|trainier|entwickl|verbesser|trein|desenvolv|melhor","인공\\s?지능|머신\\s?러닝|기계\\s?학습|AI\\s?모델|\\bAI\\b.{0,10}(학습|훈련|개발)|모델|人工知能|機械学習|AIモデル|モデル|人工智能|机器学习|機器學習|模型|inteligencia artificial|aprendizaje automático|\\bmodelos?\\b|intelligence artificielle|apprentissage automatique|modèles?|künstliche intelligenz|maschinelles lernen|\\bki\\b|\\bmodell|inteligência artificial|aprendizado de máquina")],
+ "Forced arbitration":[/중재|仲裁|arbitra|schiedsverfahren|schiedsgericht|schiedsstelle/iu],
+ "No class actions":[/집단\s?소송|단체\s?소송|集団訴訟|クラスアクション|集体诉讼|集體訴訟|集團訴訟|群体诉讼|demanda colectiva|acci[oó]n(es)? colectivas?|action collective|action de groupe|recours collectif|sammelklage|verbandsklage|aç(ão|ões) coletivas?/iu],
+ "Waives jury trial":[/배심|陪審|陪审|jurado|\bjury\b|geschworen|júri/iu],
+ "Short deadline to make a claim":[A("(1|한|6|육|30|90)\\s?(년|개월|일)|(1|一|6|六|30|90)\\s?(年|か月|ヶ月|ヵ月|カ月|个月|個月|日|天)|\\b(un|uno|1|seis|6|treinta|30|noventa|90)\\s(año|mes|día)|\\b(un|1|six|6|trente|30|90)\\s(an|mois|jour)|\\b(ein|einem|einer|1|sechs|6|dreißig|30|neunzig|90)\\s?(jahr|monat|tag)|\\b(um|1|seis|6|trinta|30|noventa|90)\\s(ano|mes|mês|dia)","이내|以内|内に|之内|dentro de|en el plazo|dans un délai|innerhalb|no prazo","소송|제기|청구권|訴訟|申立|提起|诉讼|索赔|reclamaci|demanda|acción|réclamation|action en justice|recours|klage|anspr|reclamaç|ação judicial")],
+ "You waive rights or claims":[A("포기|放棄|放弃|renunci|renonc|verzicht","권리|청구|権利|請求|权利|權利|索赔|derecho|reclam|droit|recours|recht|anspr|direito|reclama")],
+ "They can change the terms any time":[A("약관|규약|規約|条款|條款|协议|協議|términos|condiciones|\\bacuerdo|conditions|\\baccord|bedingungen|vereinbarung|\\bagb\\b|termos|acordo","변경|수정|개정|変更|改定|修正|更改|修改|修订|修訂|变更|變更|modific|cambi|actualiz|modifi|mettre à jour|änder|alter|atualiz")],
+ "No notice required":[/(사전|미리)\s?(통지|고지|공지|통보|안내)\s?없이|(통지|고지|예고|통보)\s?없이|事前の?(通知|予告)なく|予告なく|通知なく|通知なしに|无需.{0,4}通知|無需.{0,4}通知|不另行通知|未经通知|未經通知|sin (previo )?aviso|sin notificación|sans (préavis|avis préalable|notification)|ohne (vorherige )?(ankündigung|benachrichtigung|mitteilung|vorankündigung)|sem (aviso|notificação)/iu],
+ "Continued use counts as consent":[A("계속.{0,10}(이용|사용)|継続.{0,6}(利用|使用)|引き続き.{0,6}(利用|使用)|继续.{0,4}(使用|访问)|繼續.{0,4}(使用|訪問)|(uso|utilización) continuad|seguir usando|continuar usando|continu\\p{L}* (à utiliser|d'utiliser|utilisation)|weitere[nr]? (nutzung|verwendung)|weiterhin nutz|uso contínuo|continuar a usar","동의|승낙|同意|承諾|接受|acepta|consent|accept|zustimm|einverstanden|aceita|concord")],
+ "Can ban you for any reason":[A("해지|정지|중지|삭제|이용\\s?제한|停止|削除|解約|利用停止|終了|终止|終止|暂停|暫停|删除|刪除|封禁|suspend|cancel|termin|elimin|résili|supprim|kündig|sperr|lösch|encerr|exclu|bloque","사유\\s?(없이|를\\s?불문|여하)|어떠한\\s?이유|이유\\s?없이|임의로|理由の如何|いかなる理由|理由なく|理由を問わず|任何理由|无需理由|無需理由|无理由|cualquier (motivo|razón)|sin (motivo|causa)|quelque raison|sans motif|sans raison|ohne (angabe von )?gr[üu]nd|aus beliebigem grund|aus jedem grund|qualquer (motivo|razão)|sem motivo|sem justa causa")],
+ "Sole discretion":[/단독\s?재량|독자적(인|으로)?\s?판단|재량에\s?따라|単独の裁量|独自の判断|裁量により|裁量で|全权|全權|自行决定|自行決定|酌情|sola discreción|entera discreción|exclusiva discreción|seule discrétion|entière discrétion|alleinige[nm]? ermessen|freie[nm]? ermessen|nach eigenem ermessen|critério exclusivo|exclusivo critério|exclusiva discrição|seu critério/iu],
+ "Broad license to your content":[A("영구|취소\\s?불가|철회\\s?불가|撤回不能|取消不能|永続|永久|不可撤销|不可撤銷|无限期|perpetu|irrevocable|perpétu|irrévocable|unwiderruf|unbefristet|zeitlich unbegrenzt|irrevogável","라이선스|라이센스|이용\\s?허락|사용권|이용권|ライセンス|使用許諾|利用許諾|許諾|许可|許可|授权|授權|licencia|licence|lizenz|nutzungsrecht|licença")],
+ "Waives moral rights":[/저작인격권|著作者人格権|著作人格权|著作人格權|derechos morales|droits? mora(ux|l)|urheberpersönlichkeitsrecht|direitos morais/iu],
+ "Auto-renewal":[/자동\s?(갱신|연장|결제)|自動(更新|継続|延長|續費|續訂|續期)|自动(续费|续订|续期|更新)|renovación automática|renueva automáticamente|se renovará automáticamente|renouvel\p{L}* automatique|reconduction tacite|tacite reconduction|automatische verlängerung|verlängert sich automatisch|renovação automática|renova automaticamente/iu],
+ "No refunds":[/환불\s?(불가|되지\s?않|하지\s?않)|환불.{0,6}(없|불가)|返金(不可|できません|いたしません|しない)|返金.{0,6}(応じ(られ)?ません|致しかね)|不(予|可)?退款|概不退|恕不退|不退还|不退還|no reembolsable|no se reembolsa|sin reembolso|no habrá reembolso|non remboursable|aucun remboursement|ne sont pas remboursables|nicht erstattungsfähig|keine (rück)?erstattung|nicht erstattet|não reembolsáve|sem reembolso|não serão reembolsad/iu],
+ "Prices can change":[A("가격|요금|이용료|価格|料金|利用料|价格|價格|费用|費用|收费|收費|precio|tarifa|cuota|\\bprix\\b|tarif|preis|gebühr|entgelt|preço|taxa","변경|인상|조정|変更|値上げ|改定|调整|調整|变更|變更|上调|上調|cambi|modific|aument|ajust|modifi|augment|änder|erhöh|anpass|alter|reajust")],
+ "Hard to cancel":[A("해지|해약|취소|탈퇴|解約|退会|キャンセル|取消|解约|退订|退訂|cancel|résili|annul|kündig","서면|우편|등기|전화|書面|郵送|書留|電話|书面|邮寄|郵寄|电话|por escrito|por correo|por teléfono|par écrit|par courrier|par téléphone|recommandé|schriftlich|per post|telefonisch|einschreiben|por correio|por telefone|carta registrada|\\d+\\s?(일|日|天)\\s?(전|前|以前)|\\d+ (días|jours|tagen?|dias) (antes|avant|vor)")],
+ "Hidden or extra fees":[/처리\s?수수료|서비스\s?수수료|관리\s?수수료|위약금|해지\s?수수료|취소\s?수수료|手数料|違約金|解約金|キャンセル料|手续费|手續費|服务费|服務費|违约金|取消费|cargo por (procesamiento|servicio|cancelación)|comisión (de|por) (servicio|cancelación|procesamiento)|penalización|frais (de traitement|de service|d'annulation|de résiliation|administratifs)|bearbeitungsgebühr|servicegebühr|stornogebühr|kündigungsgebühr|verwaltungsgebühr|taxa de (processamento|serviço|cancelamento)|multa rescisória/iu],
+ "Limits their liability":[/책임\s?(을|이)?\s?(지지\s?않|없|부담하지\s?않|면제)|책임지지\s?않|면책|책임\s?한도|責任を負いません|責任を負わない|一切責任|免責|不承担.{0,6}责任|不負.{0,4}責任|概不负责|概不負責|免责|no (será|seremos) responsable|limitación de responsabilidad|responsabilidad.{0,30}no (excederá|superará)|ne (sera|serons) (pas |en aucun cas )?responsable|limitation de responsabilité|haftung.{0,20}ausgeschlossen|haften nicht|haftungsbeschränkung|haftungsausschluss|não (será|seremos) responsáve|limitação de responsabilidade/iu],
+ "Provided “as is”":[/있는\s?그대로|현\s?상태\s?(그대로|대로)|現状のまま|現状有姿|現状で|按原样|按“?现状|按現狀|依現狀|tal (cual|como)|en l'état|tel quel|wie besehen|wie sie (ist|sind)|ohne gewähr|no estado em que se encontra|tal como está/iu],
+ "You cover their legal costs":[A("귀하|이용자|회원|あなた|ユーザー|お客様|利用者|您|你|用户|用戶|usted|\\bvous\\b|\\bsie\\b|você|usuario|utilisateur|nutzer|usuário","면책(시키|하게)|면하게|방어하고|손해를\\s?배상|배상하여야|배상할\\s?책임|補償|賠償|免责|赔偿|indemniz|mantener indemne|eximir|indemnis|garantir .{0,20}contre|schadlos|freistell|freizustell|indeniz|isentar")]
+};
+RULES.forEach(r=>r.ml=ML[r.t]||[]);
+// Korean housing lease (전세·월세) checks: only run when the document is a lease
+const NEVER=/(?!)/;
+const parseKRW=s=>{s=s.replace(/[,\s원₩]/g,"");if(/^[0-9]+$/.test(s))return +s;let n=0,m;
+  if(m=s.match(/([0-9]+)억/)){n+=m[1]*1e8;s=s.slice(m.index+m[0].length)}
+  if(m=s.match(/^(([0-9]+)천)?([0-9]*)만/)){n+=((m[2]||0)*1000+(+m[3]||0))*1e4;s=s.slice(m[0].length)}
+  if(m=s.match(/^[0-9]+/))n+=+m[0];return n||null};
+const AMT=/([0-9][0-9,]* *(?:억 *)?(?:[0-9,]* *천? *만 *)?[0-9,]* *원)/u;
+const amt=(t,re)=>{const m=t.match(re);return m?parseKRW(m[1]):null};
+const won=n=>{const e=Math.floor(n/1e8),m=Math.round(n%1e8/1e4);return (e?e+"억":"")+(e&&m?" ":"")+(m?m.toLocaleString()+"만":"")+"원"};
+const LEASE=[
+ {t:"Delays your move-in registration",c:"Lease",s:3,r:NEVER,ml:[/(?=.*(전입 ?신고|확정 ?일자|주민 ?등록))(?=.*([0-9]+ ?(일|개월|주).{0,12}(이후|후에|후로|지난 ?후|경과 ?후)|늦게|미루|미룬|유예|연기|하지 ?않|하지 ?아니|하지 ?말))/u],w:"Your protection against later lenders and buyers (대항력) only starts the day after you move in and register, and your priority for the deposit (우선변제권) needs the fixed-date stamp. Any loan the landlord takes out before that ranks ahead of your deposit.",f:"“The tenant registers (전입신고) and gets the fixed-date stamp (확정일자) on the day the balance is paid.”",a:"Strike this clause. Register and get the stamp on the day you pay the balance, and pull a fresh property register (등기부등본) that morning.",law:"주택임대차보호법 제3조, 제3조의2, 제10조"},
+ {t:"Lets the landlord borrow more against the home",c:"Lease",s:3,r:NEVER,ml:[/(추가|신규|새로운?) ?(담보 ?)?(대출|근저당)|(담보 ?대출|근저당(권)? ?설정).{0,20}(동의|승낙|이의.{0,6}않)/u],w:"New loans secured on the home get paid before you if it's sold at auction, so your deposit drops further down the line.",f:"“The landlord will not add any mortgage or other security on the home until the deposit is returned.”",a:"Strike it, and add the reverse: no new mortgages before the deposit is returned, and the tenant can cancel and get the deposit back if one appears.",law:"주택임대차보호법 제3조의2, 제10조"},
+ {t:"Deposit back only after a new tenant pays",c:"Lease",s:3,r:NEVER,ml:[/(?=.*보증금)(?=.*((신규|새|다음|후속|새로운) ?임차인|임차인이 ?(입주|들어)))(?=.*(반환|돌려))/u],w:"The landlord owes your deposit when the lease ends, in exchange for the home. Tying it to a new tenant means you could wait indefinitely.",f:"“The landlord returns the deposit on the day the lease ends, in exchange for the home.”",a:"Strike it. If the deposit isn't returned at the end, you can apply for a lease registration order (임차권등기명령) and move out without losing your rights.",law:"주택임대차보호법 제3조의3, 제4조 제2항, 제10조 · 민법 제536조"},
+ {t:"Gives up late interest on your deposit",c:"Lease",s:2,r:NEVER,ml:[/지연 ?(이자|손해금|배상).{0,15}(청구하지 ?않|청구할 ?수 ?없|포기|없)/u],w:"Late interest is what pushes a landlord to pay on time. Without it, delay costs them nothing.",f:"“If the deposit is returned late, the landlord pays late interest at the legal rate.”",a:"Strike it. Late payment interest is due by law unless you give it up.",law:"민법 제387조, 제397조"},
+ {t:"Blocks deposit return insurance",c:"Lease",s:3,r:NEVER,ml:[/(?=.*(반환 ?보증|보증 ?보험|HUG|주택도시보증공사|SGI))(?=.*(가입하지 ?않|가입 ?(불가|금지)|가입할 ?수 ?없|협조.{0,12}(의무가 ?없|하지 ?않)))/u],w:"Deposit return insurance (전세보증금반환보증) is how you get the deposit back if the landlord can't pay. A landlord who forbids it is a well-known jeonse-fraud warning sign.",f:"“The landlord will provide the documents needed for the tenant's deposit return insurance.”",a:"Check eligibility with HUG or SGI before signing. If the home doesn't qualify, that's a warning about its debt level too.",law:"No law bans this clause, but it's a jeonse-fraud warning sign"},
+ {t:"Gives up your right to renew",c:"Lease",s:3,r:NEVER,ml:[/(?=.*(갱신 ?요구|갱신 ?청구))(?=.*(행사하지 ?않|포기|청구하지 ?않|요구하지 ?않|할 ?수 ?없|없다|없으며))/u],w:"Tenants have the right to ask for one 2-year renewal. The law voids any clause that's worse for the tenant, so this is unenforceable, but it shows how the contract was written.",f:"Delete it: the renewal right comes from the law and needs no clause.",a:"You keep the right regardless. Ask for renewal 6 to 2 months before the lease ends, in a way you can prove, such as a text or certified letter.",law:"주택임대차보호법 제6조의3, 제10조"},
+ {t:"Payment to someone other than the owner",c:"Lease",s:3,r:NEVER,ml:[/(?=.*(잔금|계약금|중도금|보증금|입금|송금|지급|이체))(?=.*((관리인|대리인|제 ?3자|중개 ?(사|인|업자)|배우자|가족|지인|타인|법인) ?(명의|의 ?(명의|계좌)|에게)|(지정|요청)하는.{0,15}계좌))/u],w:"Money sent to anyone but the owner on the property register (등기부등본) may never reach them, and you'd have no claim against the owner.",f:"“All payments go to an account in the name of the owner shown on the property register.”",a:"Pay only into an account in the registered owner's name. Check the name on the register on the day you pay.",law:"민법 제470조, 제472조 (payment to someone without authority)"},
+ {t:"Proxy signing, papers “later”",c:"Lease",s:3,r:NEVER,ml:[/(?=.*(대리인|위임))(?=.*(추후|나중|사후|잔금 ?(시|일)|미제출|생략|제출 ?예정))/u],w:"Someone signed for the owner without showing the power of attorney. If they had no authority, the contract may not bind the owner.",f:"Sign only when the power of attorney (위임장) and the owner's certified seal (인감증명서) are shown at signing.",a:"Before paying anything, ask for the power of attorney and certified seal, and call the owner yourself to confirm.",law:"민법 제114조, 제130조 (무권대리)"},
+ {t:"Debt already ahead of your deposit",c:"Lease",s:2,r:NEVER,ml:[/선순위 ?(권리|근저당|채권|담보)|채권 ?최고액/u],w:t=>{const m=amt(t,new RegExp("채권 ?최고액[^0-9]{0,20}"+AMT.source,"u")),d=amt(t,new RegExp("보증금[^0-9]{0,20}"+AMT.source,"u"));let s="There's already a mortgage (근저당) on this home that gets paid before you if it's sold at auction.";if(m&&d)s+=` Mortgage ${won(m)} + your deposit ${won(d)} = ${won(m+d)}. If the home is worth less than that, or sells for less at auction, where homes often go for 70 to 80% of market price, part of your deposit is lost.`;else if(m)s+=` Its maximum claim (채권최고액) is ${won(m)}.`;return s},f:"Mortgage plus deposit should stay well under the home's market price, ideally under 70%.",a:"Look up recent sale prices (국토교통부 실거래가) for the same building and size and compare them to the total. Also ask for proof of no unpaid taxes (국세·지방세 완납증명서).",law:"주택임대차보호법 제3조의2, 제8조 · 등기부등본 을구"},
+ {t:"Landlord can sell without telling you",c:"Lease",s:2,r:NEVER,ml:[/(?=.*(매도|매매|소유권 ?이전|소유자 ?변경|양도))(?=.*(동의한다|동의하며|이의.{0,6}(않|없)|통지 ?없이))/u],w:"A sale right after signing is a common fraud pattern: the new owner may be a shell with no money to return your deposit.",f:"“The landlord will tell the tenant before selling, and the tenant may end the lease and get the deposit back.”",a:"Strike it. If the home is sold, you can refuse to carry on with the new owner and ask the old one for the deposit.",law:"주택임대차보호법 제3조 제4항"}
+];
+RULES.push(...LEASE.map(r=>({...r,lease:1})));
+// Rejoin lines that a PDF wrapped mid-sentence (kept as a marker so the display keeps its line breaks)
+const SB=String.fromCharCode(57344),SBG=new RegExp(SB,"g"),SBJ=new RegExp("(.)"+SB+"(.)","gu");
+function softBreaks(t){
+  const L=t.split("\n"),lens=L.map(l=>l.trim().length).filter(Boolean).sort((a,b)=>a-b);
+  if(lens.length<4)return t;
+  const W=lens[Math.floor(lens.length*.9)],MARK=/^\s*([0-9]+\s*[.)\/]?\s|[①-⑳]|제\s?[0-9]+\s?조|특약|[-•*·▪●○■□]|[가-힣A-Za-z][.)]\s|\(|#)/u,END=/[.!?;:。！？；：)\]」』"”'’]\s*$/u;
+  return L.map((l,i)=>{if(!i)return l;const p=L[i-1].trim();return (p&&l.trim()&&p.length>=W*.75&&!END.test(p)&&!MARK.test(l)?SB:"\n")+l}).join("");
+}
+const join2=b=>[b.replace(SBG," "),b.replace(SBG,"")];
+const smart=b=>b.replace(SBJ,(m,a,c)=>a+(/[A-Za-z0-9,]/.test(a)&&/[A-Za-z0-9]/.test(c)?" ":"")+c);
+// What kind of document is this? The scanner only has rules for website terms and Korean housing leases
+function docKind(t){
+  const c=r=>(t.match(r)||[]).length;
+  if(c(/임대인|임차인|임대차|전세|월세|보증금/g)>=4)return {ok:true,lease:true,n:"Korean housing lease (주택임대차계약)"};
+  if(c(/\b(landlord|tenant|lessor|lessee|security deposit|rent)s?\b/gi)>=5)return {ok:false,n:"residential lease"};
+  if(c(/근로자|근로계약|임금|\b(employee|employer|wages?|salary)\b/gi)>=5)return {ok:false,n:"employment contract"};
+  if(c(/차주|대주|원리금|연체 ?이자|대출 ?계약|\b(borrower|lender|loan)s?\b/gi)>=5)return {ok:false,n:"loan agreement"};
+  if(c(/매도인|매수인|\b(seller|buyer|purchaser)s?\b/gi)>=5)return {ok:false,n:"purchase contract"};
+  return {ok:true,n:""};
+}
+const MLNEG=new Set(["Sells your data","Shares data with third parties"]);
+const NEGML=/않|없[다습음는]|금지|절대|ない|ません|しない|せず|禁止|不会|不會|绝不|絕不|決不|不得|不能|不可以|从不|從不|\bno\b|nunca|jamás|\bpas\b|jamais|nicht|\bkein|niemals|não/iu;
+const LANGS={en:"English",ko:"Korean",ja:"Japanese",zh:"Chinese",es:"Spanish",fr:"French",de:"German",pt:"Portuguese",it:"Italian",nl:"Dutch",ru:"Russian",ar:"Arabic"};
+const COVER=new Set(["en","ko","ja","zh","es","fr","de","pt"]);
+const SWS=Object.fromEntries(Object.entries({en:"the and of to you your we our is are this that with for",es:"el la los las que y en usted su sus para con por del una",fr:"le la les des et vous votre vos nous est pour avec du une dans",de:"der die das und sie ihr ihre wir ist für mit von zu den nicht",pt:"os as que em você seu sua para com por do da não uma",it:"il lo gli di che per con del della sono non una questo",nl:"het een en van je uw wij voor met niet dat zijn deze"}).map(([k,v])=>[k,new Set(v.split(" "))]));
+function detectLang(t){
+  const s=t.slice(0,20000),c=r=>(s.match(r)||[]).length;
+  const ko=c(/[가-힣]/g)*2,kana=c(/[぀-ヿ]/g),han=c(/[一-鿿]/g),cjk=(kana+han)*2,cy=c(/[Ѐ-ӿ]/g),ar=c(/[؀-ۿ]/g),lat=c(/[a-zà-ÿ]/gi);
+  const m=Math.max(ko,cjk,cy,ar,lat);
+  if(!m)return "en";
+  if(m===ko)return "ko";
+  if(m===cjk)return kana>(kana+han)*.1?"ja":"zh";
+  if(m===cy)return "ru";
+  if(m===ar)return "ar";
+  const sc={};for(const w of s.toLowerCase().match(/\p{L}+/gu)||[])for(const k in SWS)if(SWS[k].has(w))sc[k]=(sc[k]||0)+1;
+  const best=Object.entries(sc).sort((a,b)=>b[1]-a[1])[0];
+  return best?best[0]:"en";
+}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SAMPLE=`LUMIO APP TERMS OF SERVICE
+Last updated: March 3, 2026
+
+1. Acceptance. By creating an account you agree to these Terms. We may modify these Terms at any time without prior notice. Your continued use of the Service constitutes acceptance of the revised Terms.
+
+2. Your Content. You keep ownership of the photos and notes you upload. However, you grant Lumio a worldwide, perpetual, irrevocable, royalty-free license to use, reproduce, modify and distribute your content for any purpose. You waive any moral rights in your content.
+
+3. Data We Collect. We collect your name, email, precise location data and contacts list to improve the Service. We may use your content to train and improve our machine learning models.
+
+4. Sharing. We may share your personal information with advertising partners and affiliates. We may sell aggregated and individual usage data to third parties.
+
+5. Retention. We may retain your information indefinitely, even after you delete your account.
+
+6. Subscriptions. Premium plans renew automatically each month and will be charged to your payment method on file. All payments are non-refundable. We may change subscription prices at any time. To cancel, you must notify us in writing at least 30 days before your renewal date.
+
+7. Termination. We may suspend or terminate your account for any reason at our sole discretion.
+
+8. Disclaimer. The Service is provided "as is". In no event shall Lumio be liable for any damages, and our total liability shall not exceed $10.
+
+9. Disputes. Any dispute will be resolved by binding arbitration. You waive any right to a jury trial and to participate in a class action. Any claim must be filed within one year of the event giving rise to it.
+
+10. Support. Questions? Contact us through the Help page in the app.`;
+
+let text=SAMPLE,hits=[],editing=false,curLang="en",aiOK=false,curKind={ok:true,n:""};
+const txt=$("txt"),doc=$("doc");
+
+function analyze(t){
+  const lang=detectLang(t),ml=lang!=="en",kind=docKind(t);
+  const segs=softBreaks(t).match(/[^.!?;。！？；\n]+[.!?;。！？；]*|\n+/g)||[];
+  const found=[];let i=0;
+  const html=segs.map(seg=>{
+    if(/^\n+$/.test(seg)) return seg;
+    const lead=seg.match(/^\s*/)[0],body=seg.slice(lead.length),[b1,b2]=join2(body);
+    const negated=/\b(never|not|won['’]?t|don['’]?t|doesn['’]?t|cannot|can['’]?t|no one)\b/i.test(b1);
+    const negML=ml&&NEGML.test(b1);
+    const m=RULES.filter(r=>(!r.lease||kind.lease)&&((r.r.test(b1)&&!(r.neg&&negated))||(ml&&r.ml.some(x=>x.test(b1)||x.test(b2))&&!((r.neg||MLNEG.has(r.t))&&negML))));
+    if(!m.length) return esc(seg);
+    const top=Math.max(...m.map(r=>r.s)),id="h"+(i++);
+    m.forEach(r=>found.push({rule:r,id,q:smart(body).trim()}));
+    return esc(lead)+`<mark class="s${top}" id="${id}" tabindex="0" title="${esc(m.map(r=>r.t).join(" · "))}">${esc(body)}</mark>`;
+  }).join("").replace(SBG,"\n");
+  return {html,found,lang,kind};
+}
+function langNote(){
+  const el=$("lang"),n=LANGS[curLang]||"this language";
+  if(!text.trim()||curLang==="en"){el.textContent="";return}
+  el.textContent=COVER.has(curLang)?`Read as ${n}. Red-flag patterns in ${n} were checked; explanations are in English.${aiOK?" Ask Claude below for a full read in the language you choose.":""}`:`Read as ${n}. The pattern scanner doesn't cover ${n} yet, so the score may miss things.${aiOK?" Ask Claude below for a full read.":""}`;
+}
+
+const kindMsg=()=>`This looks like a ${curKind.n}. The scanner is built for website terms and Korean housing leases, so a low score here means nothing.${aiOK?" Use “Ask Claude” below for a real read.":" Have someone who knows these contracts read it."}`;
+function kindNote(){
+  const el=$("kind");
+  el.textContent=!text.trim()||!curKind.n?"":curKind.ok?`Read as a ${curKind.n}. The special terms (특약) were also checked for common jeonse-fraud clauses.`:kindMsg();
+}
+function render(){
+  const {html,found,lang,kind}=analyze(text);curLang=lang;curKind=kind;
+  doc.innerHTML=text.trim()?html:'<span style="color:var(--dim)">Nothing to scan yet. Choose Edit text and paste some terms.</span>';
+  const by=new Map();
+  found.forEach(f=>{const k=f.rule.t;if(!by.has(k))by.set(k,{rule:f.rule,ids:[],qs:[]});const g=by.get(k);g.ids.push(f.id);g.qs.push(f.q)});
+  hits=[...by.values()].sort((a,b)=>b.rule.s-a.rule.s);
+  const scam=hits.some(h=>h.rule.x);const score=Math.min(100,Math.max(scam?90:0,hits.reduce((a,h)=>a+PTS[h.rule.s],0)));
+  const n=s=>hits.filter(h=>h.rule.s===s).length;
+  $("c3").textContent=n(3);$("c2").textContent=n(2);$("c1").textContent=n(1);
+  const col=score>=50?"var(--hi)":score>=20?"var(--mid)":"var(--ok)";
+  const arc=$("arc");arc.style.stroke=col;arc.setAttribute("stroke-dasharray",`${score} 200`);arc.style.visibility=score?"visible":"hidden";
+  const cjk=lang==="ja"||lang==="zh";
+  const words=text.trim()?(cjk?text.replace(/\s/g,"").length:text.trim().split(/\s+/).length):0;
+  const unk=words&&!COVER.has(lang),nb=words&&!kind.ok&&!hits.length;
+  $("score").textContent=nb?"–":score;
+  $("verdict").textContent=!words?"Paste terms to start":scam?"Looks like a scam":nb?"Not built for this":score>=50?"Highly suspicious":score>=20?"Some red flags":hits.length?"Mostly fair":unk?"Language not covered":"Nothing flagged";
+  $("verdict").style.color=words?(nb?"var(--mid)":col):"var(--ink)";
+  $("sub").textContent=words?`${hits.length} issue${hits.length===1?"":"s"} found in ${words.toLocaleString()} ${cjk?"characters":"words"}`:"";
+  langNote();kindNote();
+  const cut=s=>s.length>240?s.slice(0,237)+"…":s;
+  $("flags").innerHTML=hits.length?hits.map((h,k)=>`<li><div class="ft"><span class="pill p${h.rule.s}">${["","Note","Concern","Serious"][h.rule.s]}</span>${esc(h.rule.t)}<span class="cat">${esc(h.rule.c)}</span></div><blockquote class="s${h.rule.s}">“${esc(cut(h.qs[0]))}”</blockquote><p class="why">${esc(typeof h.rule.w==="function"?h.rule.w(text):h.rule.w)}</p><p class="fix"><b>Fair version:</b> ${esc(h.rule.f)}</p><p class="fix"><b class="you">What you can do:</b> ${esc(h.rule.a)}</p>${h.rule.law?`<p class="n">Legal basis: ${esc(h.rule.law)}</p>`:""}<button class="jump" data-k="${k}">${h.ids.length>1?`Show in text (${h.ids.length} places)`:"Show in text"}</button></li>`).join(""):`<li class="empty">${nb?esc(kindMsg()):unk?esc(`The pattern scanner doesn't know ${LANGS[lang]||"this language"} yet, so nothing was checked.${aiOK?" Use “Ask Claude” below for a full read.":""}`):words?"No known red-flag patterns matched. Patterns can miss unusual wording, so use “Ask Claude” below for a full read, and still check the money and data sections yourself.":"Results will show here."}</li>`;
+}
+
+function jump(id){
+  if(editing) setEdit(false);
+  const el=$(id);if(!el)return;
+  el.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+  el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1400);
+}
+let cycle={};
+$("flags").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-k]");if(!b)return;
+  const h=hits[+b.dataset.k];const k=h.rule.t;cycle[k]=((cycle[k]??-1)+1)%h.ids.length;jump(h.ids[cycle[k]]);
+});
+function toFlag(m){
+  const idx=hits.findIndex(h=>h.ids.includes(m.id));
+  const li=$("flags").children[idx];if(!li)return;
+  li.scrollIntoView({block:"nearest",behavior:"smooth"});li.querySelector("button").focus({preventScroll:true});
+  li.style.background="rgba(143,227,200,.08)";setTimeout(()=>li.style.background="",1400);
+}
+doc.addEventListener("click",e=>{const m=e.target.closest("mark");if(m)toFlag(m)});
+doc.addEventListener("keydown",e=>{const m=e.target.closest("mark");if(m&&(e.key==="Enter"||e.key===" ")){e.preventDefault();toFlag(m)}});
+
+function setEdit(on){
+  editing=on;txt.hidden=!on;doc.hidden=on;$("toggle").textContent=on?"Show highlights":"Edit text";
+  if(on){txt.value=text;txt.focus()}
+}
+function save(){try{localStorage.setItem("fpc-text",text)}catch(e){}}
+$("toggle").onclick=()=>{if(editing){text=txt.value;render();save()}setEdit(!editing)};
+$("scan").onclick=()=>{const t=editing?txt.value:text;if(isUrl(t)){checkLink(t);return}loadText(t,"")};
+$("clear").onclick=()=>{text="";render();save();setEdit(true);$("aiOut").innerHTML="";};
+txt.addEventListener("input",()=>{text=txt.value;save()});
+txt.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))$("scan").click()});
+// PDF reading with pdf.js, loaded on first use; the worker script runs on the main thread
+const PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+let pdfLib=null;
+const addScript=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>no(new Error("load"));document.head.appendChild(s)});
+function getPdf(){return pdfLib??=(async()=>{await addScript(PDFJS+"pdf.min.js");await addScript(PDFJS+"pdf.worker.min.js");return window.pdfjsLib})().catch(e=>{pdfLib=null;throw e})}
+const hint=s=>{$("hint").textContent=s};
+const PAGENO=/^\s*(-\s*\d+\s*-|\d+\s?\/\s?\d+|page \d+( of \d+)?|\d+\s?쪽)\s*$/i;
+async function readPdf(f){
+  hint("Loading the PDF reader…");
+  const lib=await getPdf();
+  const pdf=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false,disableFontFace:true}).promise;
+  const pages=[];
+  for(let p=1;p<=pdf.numPages;p++){
+    hint(`Reading page ${p} of ${pdf.numPages}…`);
+    const pg=await pdf.getPage(p),tc=await pg.getTextContent();let s="",y0=null;
+    for(const it of tc.items){
+      if(typeof it.str!=="string")continue;
+      const y=it.transform[5];
+      if(y0!==null&&s&&!s.endsWith("\n")&&Math.abs(y-y0)>Math.max(2,(it.height||10)*.5))s+="\n";
+      s+=it.str;if(it.hasEOL)s+="\n";if(it.str)y0=y;
+    }
+    pages.push(s.split("\n").filter(x=>!PAGENO.test(x)).map(x=>x.replace(/\s+\d{1,3}\s?\/\s?\d{1,3}\s*$/,"").replace(/\s+$/,"")));pg.cleanup();
+  }
+  const n=pages.length;pdf.destroy();
+  if(n>2){
+    const key=x=>x.trim().replace(/\d+/g,"#"),cnt=new Map();
+    const edge=L=>{const f=L.filter(x=>x.trim());return new Set([...f.slice(0,2),...f.slice(-2)].map(key))};
+    pages.forEach(L=>edge(L).forEach(k=>cnt.set(k,(cnt.get(k)||0)+1)));
+    const drop=new Set([...cnt].filter(([k,c])=>c>=n/2&&k.length<120).map(([k])=>k));
+    pages.forEach((L,i)=>{const e=edge(L);pages[i]=L.filter(x=>!(e.has(key(x))&&drop.has(key(x))))});
+  }
+  return {t:pages.map(L=>L.join("\n")).join("\n\n").trim(),n};
+}
+async function openFile(f){
+  if(!f)return;
+  let head="";try{head=new TextDecoder().decode(await f.slice(0,5).arrayBuffer())}catch(e){}
+  if(head==="%PDF-"||/\.pdf$/i.test(f.name)||f.type==="application/pdf"){
+    let r;
+    try{r=await readPdf(f)}catch(e){console.error("PDF read failed",e);hint(e?.name==="PasswordException"?"This PDF is password-protected. Open it, copy the text and paste it here.":e?.message==="load"?"Couldn't load the PDF reader. Check your connection, or copy the text from the PDF and paste it here.":"Couldn't read this PDF. Open it, copy the text and paste it here.");return}
+    if((r.t.match(/\p{L}/gu)||[]).length<Math.max(50,25*r.n)){hint("This PDF has no readable text, so it's probably a scan or a photo. Copy the text with a text scanner (such as your phone's camera or Google Lens) and paste it here.");return}
+    loadText(r.t,"");hint(`Read ${r.n} page${r.n===1?"":"s"} from ${f.name}. Click a highlight to jump to its explanation.`);return;
+  }
+  if(/\.(hwp|hwpx|docx?|pages|odt|rtf|jpe?g|png|heic|gif|webp)$/i.test(f.name)||/^(image|video|audio)\//.test(f.type)){hint(`Can't read ${f.name.split(".").pop().toUpperCase()} files here. Save or print it as a PDF (in 한글 or Word: File › Save as PDF), then drop that in.`);return}
+  let t=await f.text();
+  if(/html?$/i.test(f.name))t=new DOMParser().parseFromString(t,"text/html").body.innerText;
+  loadText(t,"");
+}
+$("file").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";openFile(f)});
+// Accept a dropped file anywhere on the page, with an overlay while dragging
+const hasFile=e=>[...(e.dataTransfer?.types||[])].includes("Files");
+let dragN=0;const undrag=()=>{dragN=0;document.body.classList.remove("drag")};
+addEventListener("dragenter",e=>{if(hasFile(e)){dragN++;document.body.classList.add("drag")}});
+addEventListener("dragleave",e=>{if(hasFile(e)&&--dragN<=0)undrag()});
+addEventListener("dragover",e=>{if(hasFile(e)){e.preventDefault();e.dataTransfer.dropEffect="copy"}});
+addEventListener("drop",e=>{if(!hasFile(e))return;e.preventDefault();undrag();openFile(e.dataTransfer.files[0])});
+
+const GRAB=`(()=>{const t=document.body.innerText;const done=()=>{alert('Copied '+t.length.toLocaleString()+' characters. Go back to Fine print check and press Ctrl+V.')};navigator.clipboard.writeText(t).then(done,()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();done()})})()`;
+const grab=$("grab");grab.href="javascript:"+encodeURIComponent(GRAB);
+grab.addEventListener("click",e=>{e.preventDefault();grab.textContent="Drag me to your bookmarks bar";setTimeout(()=>grab.textContent="Grab terms",2200)});
+const isUrl=s=>/^\s*(https?:\/\/|www\.)\S+\s*$/i.test(s)&&!/\s\S/.test(s.trim());
+let source="";
+function checkLink(raw){
+  let u=raw.trim();if(!/^https?:\/\//i.test(u))u="https://"+u;
+  let p;try{p=new URL(u)}catch(e){$("url").setCustomValidity("That doesn't look like a web address");$("url").reportValidity();return}
+  $("url").setCustomValidity("");$("url").value=p.href;source=p.href;
+  $("lpHost").textContent=p.hostname.replace(/^www\./,"");
+  $("openLink").href=p.href;$("linkPanel").hidden=false;
+  try{localStorage.setItem("fpc-url",p.href)}catch(e){}
+  $("linkPanel").scrollIntoView({block:"nearest"});
+}
+$("linkForm").addEventListener("submit",e=>{e.preventDefault();if($("url").value.trim())checkLink($("url").value)});
+$("url").addEventListener("input",()=>$("url").setCustomValidity(""));
+function loadText(t,from){
+  text=t;render();save();setEdit(false);
+  $("hint").innerHTML=from?`Scanned text from <a id="src" target="_blank" rel="noopener noreferrer"></a>. Click a highlight to jump to its explanation.`:"Click a highlight to jump to its explanation. Click a flag to find it in the text.";
+  if(from){const a=$("src");a.href=from;a.textContent=new URL(from).hostname.replace(/^www\./,"")}
+  $("linkPanel").hidden=true;
+  doc.scrollTop=0;
+}
+document.addEventListener("paste",e=>{
+  const pf=e.clipboardData?.files?.[0];if(pf){e.preventDefault();openFile(pf);return}
+  if(e.target.closest("input,textarea"))return;
+  const t=e.clipboardData?.getData("text")||"";if(!t.trim())return;
+  e.preventDefault();
+  if(isUrl(t)){checkLink(t);return}
+  loadText(t,$("linkPanel").hidden?"":source);
+});
+txt.addEventListener("paste",e=>{const t=e.clipboardData?.getData("text")||"";if(isUrl(t)&&!txt.value.trim()){e.preventDefault();checkLink(t)}});
+try{const u=localStorage.getItem("fpc-url");if(u){source=u;$("url").value=u}}catch(e){}
+
+try{const s=localStorage.getItem("fpc-text");if(s!==null&&s.trim()){text=s;$("hint").textContent="Your last pasted terms are loaded."}}catch(e){}
+render();
+
+(async()=>{
+  const sample=await window.claude?.use?.("sample").catch(()=>null);
+  if(!sample)return;
+  $("ai").hidden=false;aiOK=true;render();
+  const out=$("aiOut"),btn=$("ask"),sel=$("aiLang");
+  try{const v=localStorage.getItem("fpc-ailang");if(v&&sel.querySelector(`option[value="${v}"]`))sel.value=v}catch(e){}
+  sel.addEventListener("change",()=>{try{localStorage.setItem("fpc-ailang",sel.value)}catch(e){}});
+  btn.onclick=async()=>{
+    if(editing)text=txt.value;
+    if(!text.trim()){out.textContent="Paste some terms first.";return}
+    btn.disabled=true;out.innerHTML="<p>Claude is reading the terms…</p>";
+    const lg=detectLang(text),outL=sel.value==="auto"?(COVER.has(lg)||LANGS[lg]?LANGS[lg]:"the same language the terms are written in"):LANGS[sel.value];
+    const prompt=`You review terms and contracts for consumers: website terms, privacy policies, and contracts such as Korean housing leases (전세·월세). Read the document below and judge how suspicious or unfair it is for the ordinary person agreeing to it. For a Korean housing lease, check every 특약 against 주택임대차보호법 and common jeonse-fraud patterns, and compare senior debt (채권최고액) plus the deposit with the home's likely value.
+The terms may be written in any language; read them in that language. Keep every "quote" exactly as written in the original. Write "verdict", "summary", "why", "fix", "action" and "fair" in ${outL}. Keep "severity" as one of the English words serious, concern or note. Look for things like data selling or sharing, forced arbitration, class action waivers, unilateral changes, broad content licenses, auto-renewal, cancellation hurdles, hidden fees, vague or deceptive wording, and anything unusual.
+Reply with JSON only, no prose, in this shape:
+{"score":0-100,"verdict":"short verdict, 2-4 words","summary":"2-3 plain sentences for a non-lawyer","flags":[{"quote":"short exact quote from the terms, under 25 words","severity":"serious|concern|note","why":"one plain sentence on why it is suspicious","fix":"one sentence: how the company should reword it to be fair","action":"one sentence: what the user can do about it now"}],"fair":["up to 3 things that are reasonable or user-friendly"]}
+List at most 10 flags, most serious first.
+
+TERMS:
+${text.slice(0,60000)}`;
+    try{
+      const r=await sample.json(prompt,{modelTier:"default"});
+      const sv={serious:3,concern:2,note:1};
+      const fl=Array.isArray(r.flags)?r.flags:[];
+      out.innerHTML=`<div class="ai-head"><b>${esc(r.verdict??"")}</b><span>Claude's score: ${esc(r.score??"?")}/100</span></div><p>${esc(r.summary??"")}</p>`+
+        (fl.length?`<ul id="aiFlags">${fl.map(f=>`<li style="border-top:1px solid var(--line);padding:10px 0"><div class="ft"><span class="pill p${sv[f.severity]||1}">${esc(f.severity??"note")}</span><q>${esc(f.quote??"")}</q></div><p class="why">${esc(f.why??"")}</p>${f.fix?`<p class="fix"><b>Fair version:</b> ${esc(f.fix)}</p>`:""}${f.action?`<p class="fix"><b class="you">What you can do:</b> ${esc(f.action)}</p>`:""}</li>`).join("")}</ul>`:"")+
+        (Array.isArray(r.fair)&&r.fair.length?`<p style="margin-top:12px"><span style="color:var(--ok);font-weight:600">In its favour:</span> ${r.fair.map(esc).join(" · ")}</p>`:"");
+      if(text.length>60000) out.insertAdjacentHTML("beforeend","<p class='hint'>Only the first 60,000 characters were sent.</p>");
+    }catch(e){
+      if(e?.code==="not_granted"){$("ai").hidden=true;return}
+      out.textContent=e?.code==="rate_limited"?"Claude is busy right now. Try again in a minute.":"Couldn't get a second opinion this time.";
+    }finally{btn.disabled=false}
+  };
+})();
+}
+</script>
+</body>
+</html>
