@@ -1,10 +1,12 @@
 # Fine print check
 
+**Live site:** https://09-teokim-project-02-terms-and-conditions.netlify.app
+
 A terms and conditions checker that runs in the browser. Give it a terms of service, privacy policy or Korean housing lease (전세·월세 계약서) and it highlights suspicious clauses, gives a risk score, and explains each one with a fairer wording and what you can do about it.
 
 ## Use it
 
-Open `index.html` in a browser. There is nothing to install or build.
+Open the live site, or open `index.html` in a browser. There is nothing to install or build.
 
 - Paste text, or open or drop a PDF, text or HTML file. Scanned PDFs without readable text are not supported.
 - For a link, the page walks you through copying the text from that site, since browsers don't let it read other sites directly.
